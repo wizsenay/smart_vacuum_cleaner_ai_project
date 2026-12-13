@@ -58,6 +58,7 @@ BLACK = (0, 0, 0)
 
 clock = pygame.time.Clock()
 running = True
+saved_target = None # it remember the dirty location the robot was heading toward before its battery became low
 
 while running:
 
@@ -67,43 +68,102 @@ while running:
 
     current_time = pygame.time.get_ticks()
 
+ 
     if current_time - last_move_time >= MOVE_INTERVAL:
 
-        # Find a new target if necessary
-        if not path and environment.dirt_locations:
+        # 1. Check battery while cleaning
+        if robot.state == robot.CLEANING:
 
-            target_position, path = find_nearest_dirt()
-            path_index = 1
+            if robot.is_battery_low():
 
-            if target_position:
-                print("New target:", target_position)
+                saved_target = target_position
 
-        # Follow the calculated path
-        if path and path_index < len(path):
+                robot.state = robot.RETURNING
+                target_position = environment.charging_station
 
-            next_position = path[path_index]
+                path = bfs(
+                    robot.get_position(),
+                    target_position,
+                    environment.rows,
+                    environment.cols,
+                    environment.obstacles
+                )
 
-            robot.move_to(next_position)
+                path_index = 1
 
-            path_index += 1
+                print("Battery low! Returning to charging station.")
+            if not path and target_position is None and environment.dirt_locations:
 
-        # Clean when the target is reached
-        elif target_position is not None:
+                target_position, path = find_nearest_dirt()
+                path_index = 1
 
-            robot.clean(environment)
+                if target_position:
+                    print("New target:", target_position)
 
-            print("Remaining dirt:", len(environment.dirt_locations))
+        # 2. Move toward the current target
+        if robot.state == robot.CLEANING or robot.state == robot.RETURNING:
+            # Follow the calculated path
+            if path and path_index < len(path):
 
-            target_position = None
-            path = []
+                next_position = path[path_index]
 
-        # All dirt has been cleaned
-        elif not environment.dirt_locations:
+                robot.move_to(next_position)
+                path_index += 1
 
+            elif robot.state == robot.RETURNING:
+
+                robot.state = robot.CHARGING
+                path = []
+
+                print("Reached charging station!")
+
+            elif robot.state == robot.CLEANING and target_position is not None:
+
+                robot.clean(environment)
+
+                print("Remaining dirt:", len(environment.dirt_locations))
+
+                target_position = None
+                path = []
+
+        # 3. Charge the battery
+        elif robot.state == robot.CHARGING:
+
+            robot.charge()
+
+            if robot.battery >= 100:
+
+                robot.state = robot.CLEANING
+
+                print("Battery fully charged!")
+
+                # Resume the previous target if it is still dirty
+                if saved_target in environment.dirt_locations:
+
+                    target_position = saved_target
+
+                    path = bfs(
+                        robot.get_position(),
+                        target_position,
+                        environment.rows,
+                        environment.cols,
+                        environment.obstacles
+                    )
+
+                    path_index = 1
+
+                else:
+                    target_position = None
+                    path = []
+
+                saved_target = None
+
+        if not environment.dirt_locations and robot.state == robot.CLEANING:
             robot.state = robot.COMPLETED
             print("Cleaning completed!")
 
         last_move_time = current_time
+
 
 
     #drow environment
@@ -158,6 +218,7 @@ while running:
         CELL_SIZE // 3
     )
 
+    # Display batty and robot state
     pygame.display.flip()
     clock.tick(60)
 
