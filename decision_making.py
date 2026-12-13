@@ -31,7 +31,9 @@ class DecisionMaker:
         # Decision 2: Find reachable and affordable dirt locations
         best_target = None
         best_path = None
-        shortest_distance = float("inf")
+        lowest_cost = float("inf")
+        #shortest_distance = float("inf")
+
 
         for dirt in self.environment.dirt_locations:
 
@@ -62,12 +64,18 @@ class DecisionMaker:
 
             # Check whether the robot can clean and return safely
             if robot.battery >= required_battery:
+                total_cost = distance_to_dirt + distance_to_dock
 
-                if distance_to_dirt < shortest_distance:
+                if total_cost < lowest_cost:
 
-                    shortest_distance = distance_to_dirt
+                    lowest_cost = total_cost
                     best_target = dirt
                     best_path = path_to_dirt
+                #if distance_to_dirt < shortest_distance:
+
+                #    shortest_distance = distance_to_dirt
+                #    best_target = dirt
+                #    best_path = path_to_dirt
 
         # Decision 3: A suitable cleaning target exists
         if best_target is not None:
