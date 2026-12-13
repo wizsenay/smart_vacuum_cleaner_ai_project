@@ -5,6 +5,7 @@ from agent import VacuumAgent
 from pathfinding import bfs
 from perception import Perception
 from dashboard import Dashboard
+from decision_making import DecisionMaker
 
 pygame.init()
 
@@ -21,6 +22,14 @@ robot.total_dirt - len(environment.dirt_locations)
 dashboard = Dashboard(250)
 
 perception = Perception(environment)
+
+decision_maker = DecisionMaker(environment)
+
+action, target, selected_path = decision_maker.choose_next_action(robot)
+
+print("AI Decision:", action)
+print("Selected target:", target)
+print("Selected path:", selected_path)
 
 # identify the dirty location with the shortest available path
 def find_nearest_dirt():
@@ -153,7 +162,7 @@ while running:
                     robot.move_to(next_position)
                     path_index += 1
                 surroundings = perception.observe(robot.get_position())
-                print("Robot surroundings:", surroundings)
+                #print("Robot surroundings:", surroundings)
                 
 
             elif robot.state == robot.RETURNING:
