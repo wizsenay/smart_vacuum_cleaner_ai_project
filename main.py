@@ -4,6 +4,7 @@ from environment import Environment, EMPTY, WALL, DIRT
 from agent import VacuumAgent
 from pathfinding import bfs
 from perception import Perception
+from dashboard import Dashboard
 
 pygame.init()
 
@@ -11,10 +12,13 @@ CELL_SIZE = 30
 
 environment = Environment()
 
-WIDTH = environment.cols * CELL_SIZE
+WIDTH = environment.cols * CELL_SIZE + 250
 HEIGHT = environment.rows * CELL_SIZE
 
 robot = VacuumAgent(environment.robot_start)
+robot.total_dirt - len(environment.dirt_locations)
+
+dashboard = Dashboard(250)
 
 perception = Perception(environment)
 
@@ -275,6 +279,8 @@ while running:
         (0, 0, 0)
     )
 
+    # Dashboard
+    dashboard.draw(screen, robot, environment)
     screen.blit(battery_text, (10, 5))
     screen.blit(state_text, (200, 5))
     pygame.display.flip()

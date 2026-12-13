@@ -17,6 +17,10 @@ class VacuumAgent:
 
         self.cleaned_cells = set()
 
+        self.movement_count = 0
+
+        self.total_dirt = 0
+
     def get_position(self):
         return self.row, self.col
 
@@ -28,6 +32,7 @@ class VacuumAgent:
         self.col = new_col
 
         self.battery -= 1
+        self.movement_count += 1
 
     def clean(self, environment):
 
