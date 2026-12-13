@@ -6,6 +6,7 @@ from pathfinding import bfs
 from perception import Perception
 from dashboard import Dashboard
 from decision_making import DecisionMaker
+from evaluation import PerformanceEvaluator
 
 pygame.init()
 
@@ -18,10 +19,14 @@ HEIGHT = environment.rows * CELL_SIZE
 
 robot = VacuumAgent(environment.robot_start)
 robot.total_dirt - len(environment.dirt_locations)
+robot.start_time = pygame.time.get_ticks()
+
 
 dashboard = Dashboard(250)
 
 perception = Perception(environment)
+
+evaluator = PerformanceEvaluator(robot, environment)
 
 decision_maker = DecisionMaker(environment)
 
@@ -83,6 +88,8 @@ BLACK = (0, 0, 0)
 clock = pygame.time.Clock()
 running = True
 saved_target = None # it remember the dirty location the robot was heading toward before its battery became low
+report_printed = False
+
 
 while running:
 
@@ -153,7 +160,8 @@ while running:
 
                 elif action == "COMPLETE":
                     robot.state = robot.COMPLETED
-
+                    robot.completion_time = pygame.time.get_ticks()
+                    print("Cleaning completed!")
                 last_decision_time = current_time
 
             # Follow the selected path
@@ -195,7 +203,14 @@ while running:
 
         last_move_time = current_time
 
+    if robot.state == robot.COMPLETED and not report_printed:
 
+        print("\n===== AI PERFORMANCE REPORT =====")
+
+        for metric, value in evaluator.get_report().items():
+            print(f"{metric}: {value}")
+
+        report_printed = True
 
     #drow environment
     screen.fill(WHITE)

@@ -21,6 +21,11 @@ class VacuumAgent:
 
         self.total_dirt = 0
 
+        self.charging_count = 0
+        self.total_battery_used = 0
+        self.start_time = 0
+        self.completion_time = 0
+
     def get_position(self):
         return self.row, self.col
 
@@ -32,7 +37,9 @@ class VacuumAgent:
         self.col = new_col
 
         self.battery -= 1
+        
         self.movement_count += 1
+        self.total_battery_used += 1
 
     def clean(self, environment):
 
@@ -52,6 +59,7 @@ class VacuumAgent:
 
         if self.battery < 100:
             self.battery += 2
+            self.charging_count += 1
 
         if self.battery > 100:
             self.battery = 100
