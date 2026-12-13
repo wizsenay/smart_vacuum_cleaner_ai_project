@@ -3,6 +3,7 @@ import pygame
 from environment import Environment, EMPTY, WALL, DIRT
 from agent import VacuumAgent
 from pathfinding import bfs
+from perception import Perception
 
 pygame.init()
 
@@ -14,6 +15,8 @@ WIDTH = environment.cols * CELL_SIZE
 HEIGHT = environment.rows * CELL_SIZE
 
 robot = VacuumAgent(environment.robot_start)
+
+perception = Perception(environment)
 
 # identify the dirty location with the shortest available path
 def find_nearest_dirt():
@@ -65,6 +68,27 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
+        if event.type == pygame.MOUSEBUTTONDOWN:
+
+            mouse_x, mouse_y = pygame.mouse.get_pos()
+
+            col = mouse_x // CELL_SIZE
+            row = mouse_y // CELL_SIZE
+
+            clicked_cell = (row, col)
+
+            if (
+                0 < row < environment.rows - 1
+                and 0 < col < environment.cols - 1
+                and clicked_cell not in environment.obstacles
+                and clicked_cell not in environment.dirt_locations
+                and clicked_cell != robot.get_position()
+                and clicked_cell != environment.charging_station
+            ):
+
+                environment.add_wall(row, col)
+
+                print("New obstacle added:", clicked_cell)
 
     current_time = pygame.time.get_ticks()
 
@@ -107,8 +131,26 @@ while running:
 
                 next_position = path[path_index]
 
-                robot.move_to(next_position)
-                path_index += 1
+                if next_position in environment.obstacles:
+                    print("path blocked! Replanning...")
+
+                    path = bfs(
+                        robot.get_position(),
+                        target_position,
+                        environment.rows,
+                        environment.cols,
+                        environment.obstacles
+                    )
+                    path_index = 1
+
+                    if not path:
+                        print("No available path!")
+                else:                    
+                    robot.move_to(next_position)
+                    path_index += 1
+                surroundings = perception.observe(robot.get_position())
+                print("Robot surroundings:", surroundings)
+                
 
             elif robot.state == robot.RETURNING:
 
