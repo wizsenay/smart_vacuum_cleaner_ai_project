@@ -42,3 +42,13 @@ class VacuumAgent:
             self.cleaned_cells.add(position)
 
             print("Cleaned:", position)
+
+    def charge(self):
+
+        if self.battery < 100:
+            self.battery += 2
+
+        if self.battery > 100:
+            self.battery = 100
+    def is_battery_low(self):
+        return self.battery <= 30
