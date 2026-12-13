@@ -219,6 +219,22 @@ while running:
     )
 
     # Display batty and robot state
+    font = pygame.font.SysFont(None, 25)
+
+    battery_text = font.render(
+        f"Battery: {robot.battery}%",
+        True,
+        (0, 0, 0)
+    )
+
+    state_text = font.render(
+        f"State: {robot.state}",
+        True,
+        (0, 0, 0)
+    )
+
+    screen.blit(battery_text, (10, 5))
+    screen.blit(state_text, (200, 5))
     pygame.display.flip()
     clock.tick(60)
 
