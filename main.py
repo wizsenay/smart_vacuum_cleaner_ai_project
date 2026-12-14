@@ -18,7 +18,7 @@ WIDTH = environment.cols * CELL_SIZE + 250
 HEIGHT = environment.rows * CELL_SIZE
 
 robot = VacuumAgent(environment.robot_start)
-robot.total_dirt - len(environment.dirt_locations)
+robot.total_dirt = len(environment.dirt_locations)
 robot.start_time = pygame.time.get_ticks()
 
 
